@@ -26,27 +26,28 @@ go build -o skillgen
 ## 使用
 
 ```bash
-# 默认生成项目使用指南（docs 模式，中文）
+# 在当前目录生成（默认 docs 模式，中文）
+skillgen
+
+# 指定项目目录
 skillgen /path/to/project
 
 # 指定模式
-skillgen /path/to/project --mode dev-rules
+skillgen --mode dev-rules
 skillgen /path/to/project --mode api
-skillgen /path/to/project --mode cli
-skillgen /path/to/project --mode onboarding
 
 # 指定语言
-skillgen /path/to/project --lang en
-skillgen /path/to/project -l ja
+skillgen --lang en
+skillgen -l ja
 
 # 自定义 Skill 名称
-skillgen /path/to/project -n my-lib
+skillgen -n my-lib
 
 # 强制新建会话，不复用上次上下文
-skillgen /path/to/project --fresh
+skillgen --fresh
 
 # 查看所有可用模式
-skillgen /path/to/project --mode list
+skillgen --mode list
 ```
 
 ### 模式说明
@@ -74,7 +75,9 @@ skillgen session delete
 skillgen session clean
 
 # 用 Claude Code 交互模式接管上次会话，继续修改
-skillgen resume
+skillgen resume                     # 当前项目
+skillgen resume /path/to/project    # 指定项目
+skillgen resume abc12345            # 指定 session ID
 ```
 
 ### 生成结果
@@ -121,7 +124,15 @@ skillgen /path/to/project --mode security-audit
 | `{{.SkillCreatorContent}}` | 内嵌的 Skill Creator 规范 |
 | `{{.Language}}` | 生成语言（默认 zh-CN） |
 
-## 工作原理
+## 权限说明
+
+为全自动生成，skillgen 以 `--dangerously-skip-permissions` 调用 Claude Code，这意味着 Claude Code 在生成过程中拥有完全权限，包括：
+
+- 读取和写入项目中的任意文件
+- 执行任意 Shell 命令
+- 在项目中创建目录和符号链接
+
+请仅对可信项目使用。如需手动审核，可在生成完成后用 `skillgen resume` 进入交互模式检查和调整。
 
 ```
 skillgen /path/to/project

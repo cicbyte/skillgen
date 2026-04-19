@@ -3,6 +3,8 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/cicbyte/skillgen/internal/log"
@@ -35,9 +37,22 @@ Skill 将生成到项目根目录下的 skills/<skill-name>/ 子目录中，
   onboarding  项目上手指南
 
 用户可在 ~/.cicbyte/skillgen/prompts/ 中添加自定义 .tmpl 文件来扩展模式。`,
-	Args: cobra.ExactArgs(1),
+	Args: cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		projectDir := args[0]
+		projectDir := "."
+		if len(args) > 0 {
+			projectDir = args[0]
+		}
+
+		absDir, err := filepath.Abs(projectDir)
+		if err != nil {
+			fmt.Printf("解析路径失败: %v\n", err)
+			os.Exit(1)
+		}
+		if isRootDir(absDir) {
+			fmt.Printf("不能在根目录 %s 运行 skillgen，请指定项目目录\n", absDir)
+			os.Exit(1)
+		}
 
 		if flagMode == "list" {
 			promptsDir := logic.GetPromptsDir()
@@ -62,6 +77,14 @@ Skill 将生成到项目根目录下的 skills/<skill-name>/ 子目录中，
 			fmt.Printf("生成失败: %v\n", err)
 		}
 	},
+}
+
+func isRootDir(absPath string) bool {
+	if runtime.GOOS == "windows" {
+		volume := filepath.VolumeName(absPath)
+		return absPath == volume || absPath == volume+string(filepath.Separator)
+	}
+	return absPath == string(filepath.Separator)
 }
 
 func Execute() {

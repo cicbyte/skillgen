@@ -69,26 +69,34 @@ var sessionCleanCmd = &cobra.Command{
 }
 
 var resumeCmd = &cobra.Command{
-	Use:   "resume [session-id]",
+	Use:   "resume [project-dir | session-id]",
 	Short: "用 Claude Code 接管会话",
 	Long: `使用 Claude Code 接管 skillgen 会话，等同于 claude --resume <session-id>。
 
-不传 session-id 时，自动选择当前项目最近的会话。
+不传参数时，自动选择当前项目最近的会话。
+传入目录时，查找该目录最近的会话。
+传入 session-id 时，直接恢复指定会话。
 
 示例:
-  skillgen resume              继续当前项目最近的会话
-  skillgen resume abc12345      继续指定会话`,
+  skillgen resume                    继续当前项目最近的会话
+  skillgen resume /path/to/project   继续指定项目的最近会话
+  skillgen resume abc12345           继续指定会话`,
 	Args: cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		var sid string
 		if len(args) > 0 {
-			sid = args[0]
+			arg := args[0]
+			if info, err := os.Stat(arg); err == nil && info.IsDir() {
+				sid = findSessionByProject(arg)
+			} else {
+				sid = arg
+			}
 		} else {
 			sid = findRecentSession()
-			if sid == "" {
-				fmt.Println("当前项目暂无会话记录，请先运行 skillgen 生成 Skill")
-				return
-			}
+		}
+		if sid == "" {
+			fmt.Println("未找到会话记录，请先运行 skillgen 生成 Skill")
+			return
 		}
 
 		fmt.Printf("接管会话: %s\n", sid)
@@ -133,6 +141,14 @@ func listSessions(projectDir string) {
 
 func findRecentSession() string {
 	absDir, err := os.Getwd()
+	if err != nil {
+		return ""
+	}
+	return findSessionByProject(absDir)
+}
+
+func findSessionByProject(projectDir string) string {
+	absDir, err := filepath.Abs(projectDir)
 	if err != nil {
 		return ""
 	}

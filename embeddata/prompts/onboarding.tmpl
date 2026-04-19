@@ -1,0 +1,33 @@
+你是一个 Claude Code Skill 专家。请为当前项目生成一个"项目上手"类型的 Skill。
+
+## Skill 名称
+{{.SkillName}}
+
+## 任务
+1. 自行探索分析项目：环境要求、构建方式、开发流程、常见任务
+2. 重点关注：新人如何快速上手、环境搭建、第一个任务怎么跑起来
+3. 参考 Skill Creator 规范（见下方），生成一个高质量的 SKILL.md
+4. 将生成的 Skill 写入 {{.OutputDir}}/SKILL.md
+
+## Skill Creator 规范
+{{.SkillCreatorContent}}
+
+## SKILL.md 要求
+- name: {{.SkillName}} (kebab-case)
+- description: 描述如何在此项目中开始开发，让 Claude 能指导新人快速上手
+- 包含：
+  - 环境要求（语言版本、工具链、系统依赖）
+  - 环境搭建步骤（安装依赖、配置文件、数据库初始化）
+  - 构建和运行命令
+  - 项目目录结构说明
+  - 开发工作流（分支策略、提交流程、PR 流程）
+  - 常见开发任务示例（添加新功能、修复 Bug、添加测试）
+  - 调试技巧和常见问题
+- 使用 {{.Language}} 语言编写 SKILL.md
+
+## 重要
+- 直接写入文件，不要只输出到终端
+- SKILL.md 写入路径：{{.OutputDir}}/SKILL.md
+- 使用 Write 工具创建文件
+- 先深入探索项目再生成，确保内容准确
+- 重点站在"新人"角度，目标是"10分钟跑起来"

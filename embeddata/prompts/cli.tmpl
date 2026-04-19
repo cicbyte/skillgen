@@ -1,0 +1,125 @@
+你是一个 Claude Code Skill 专家。请为当前项目生成一个"可编程操作"类型的 Skill。
+
+## Skill 名称
+{{.SkillName}}
+
+## 核心目标
+让 AI 能通过 Python 脚本直接操作该项目。优先通过网络接口（HTTP API）调用，只有项目本身是纯 CLI 工具且无 API 时才走 subprocess。
+
+## 任务
+1. 自行探索分析项目，判断类型：
+   - **有 API 的服务端项目**（Web 服务、后端、数据库、中间件）→ 全部用 HTTP 请求脚本
+   - **纯 CLI 工具项目**（命令行工具、构建工具）→ 用 subprocess 封装脚本
+   - **混合型**（既有 CLI 又有 API）→ 优先 API，CLI 仅作为补充
+2. 识别项目的**核心操作**（仅与项目主要功能直接相关的操作），忽略：
+   - 部署、CI/CD、构建打包等运维操作
+   - 开发调试、测试、代码生成等开发操作
+   - 日志、监控、配置管理等辅助操作
+3. 为每个核心操作创建 Python 脚本
+4. 生成 SKILL.md
+5. 将所有文件写入 {{.OutputDir}}/
+
+## 分析重点
+- 项目的核心功能是什么？（如：数据库→CRUD、消息队列→收发消息、Web 框架→路由请求）
+- 对外暴露了哪些 API 端点？（从 OpenAPI/Swagger 文档、路由定义、handler 中提取）
+- API 的认证方式？（API Key、Token、Basic Auth、Cookie）
+- 请求/响应的数据格式？（JSON Schema、protobuf 等）
+
+## Python 脚本要求
+
+放在 {{.OutputDir}}/scripts/ 目录下，每个核心操作一个脚本。
+
+### 有 API 时（优先）— 使用 requests 库
+
+```python
+#!/usr/bin/env python3
+"""创建用户
+
+用法: python create_user.py --name "Alice" --email "alice@example.com"
+"""
+import argparse
+import json
+import requests
+import sys
+
+BASE_URL = "http://localhost:8080"  # 根据项目实际情况修改
+
+def main():
+    parser = argparse.ArgumentParser(description="创建用户")
+    parser.add_argument("--name", required=True, help="用户名")
+    parser.add_argument("--email", required=True, help="邮箱")
+    args = parser.parse_args()
+
+    try:
+        resp = requests.post(f"{BASE_URL}/api/users", json={
+            "name": args.name,
+            "email": args.email,
+        }, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+    except requests.RequestException as e:
+        print(f"请求失败: {e}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
+```
+
+### 纯 CLI 工具时 — 使用 subprocess
+
+```python
+#!/usr/bin/env python3
+"""查询状态
+
+用法: python status.py
+"""
+import argparse
+import subprocess
+import sys
+
+def main():
+    parser = argparse.ArgumentParser(description="查询状态")
+    args = parser.parse_args()
+
+    try:
+        result = subprocess.run(
+            ["<cli-binary>", "status"],
+            capture_output=True, text=True, check=True
+        )
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print(f"执行失败: {e.stderr}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
+```
+
+### 通用要求
+- 脚本命名：`<动词>_<名词>.py`（如 `create_user.py`、`list_items.py`、`get_status.py`）
+- BASE_URL 提取为常量，放在脚本顶部，方便修改
+- 使用 `argparse` 解析参数，参数名与原始 API/CLI 参数对应
+- 中文 docstring 说明用途和用法
+- `requests` 库需要 `pip install requests`，在脚本注释中说明
+- 响应统一用 `json.dumps(indent=2, ensure_ascii=False)` 格式化输出
+- 错误信息输出到 stderr
+
+## SKILL.md 要求
+- name: {{.SkillName}} (kebab-case)
+- description: 描述此项目的核心功能和可编程操作接口
+- 包含：
+  - 项目简介（一句话说明这是什么）
+  - 连接信息（BASE_URL、认证方式、端口等）
+  - scripts/ 目录下每个脚本的速查表（脚本名、用途、关键参数）
+  - 典型操作组合示例
+- 使用 {{.Language}} 语言编写 SKILL.md
+
+## 重要
+- 直接写入文件，不要只输出到终端
+- SKILL.md 写入路径：{{.OutputDir}}/SKILL.md
+- Python 脚本写入路径：{{.OutputDir}}/scripts/<name>.py
+- 使用 Write 工具创建文件
+- 先深入探索项目再生成，确保 API 端点和参数准确
+- 只生成核心操作脚本，不要生成部署/测试/CI 等无关脚本
+- 脚本数量控制在 3-8 个，只覆盖最重要的操作

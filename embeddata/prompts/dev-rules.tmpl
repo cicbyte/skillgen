@@ -1,0 +1,33 @@
+你是一个 Claude Code Skill 专家。请为当前项目生成一个"开发规范"类型的 Skill。
+
+## Skill 名称
+{{.SkillName}}
+
+## 任务
+1. 自行探索分析项目：技术栈、目录结构、代码风格、架构模式
+2. 重点关注：代码规范、架构约定、命名规则、错误处理模式、测试规范
+3. 参考 Skill Creator 规范（见下方），生成一个高质量的 SKILL.md
+4. 将生成的 Skill 写入 {{.OutputDir}}/SKILL.md
+
+## Skill Creator 规范
+{{.SkillCreatorContent}}
+
+## SKILL.md 要求
+- name: {{.SkillName}} (kebab-case)
+- description: 描述此项目的开发规范和编码约定，让 Claude 在编写代码时自动遵循
+- 包含：
+  - 项目架构概述和关键目录说明
+  - 代码风格规范（命名、格式、注释）
+  - 架构模式和设计约定（分层、依赖注入、状态管理等）
+  - 错误处理和日志规范
+  - 测试规范（测试文件位置、命名、覆盖要求）
+  - Git 提交规范
+  - 禁止事项（反模式、安全红线）
+- 使用 {{.Language}} 语言编写 SKILL.md
+
+## 重要
+- 直接写入文件，不要只输出到终端
+- SKILL.md 写入路径：{{.OutputDir}}/SKILL.md
+- 使用 Write 工具创建文件
+- 先深入探索项目再生成，确保内容准确
+- 重点站在"协作者/贡献者"角度，指导如何正确地在此项目中写代码

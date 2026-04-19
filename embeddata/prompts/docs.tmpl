@@ -1,0 +1,31 @@
+你是一个 Claude Code Skill 专家。请为当前项目生成一个"项目使用指南"类型的 Skill。
+
+## Skill 名称
+{{.SkillName}}
+
+## 任务
+1. 自行探索分析项目：用途、功能、技术栈、目录结构
+2. 重点关注：如何安装、如何配置、如何使用、主要功能说明
+3. 如果项目是对外提供 API/库的项目，重点说明 API 用法和集成方式
+4. 参考 Skill Creator 规范（见下方），生成一个高质量的 SKILL.md
+5. 将生成的 Skill 写入 {{.OutputDir}}/SKILL.md
+6. 如果项目有复杂的 API 或配置项，创建 references/ 子目录存放详细文档
+
+## Skill Creator 规范
+{{.SkillCreatorContent}}
+
+## SKILL.md 要求
+- name: {{.SkillName}} (kebab-case)
+- description: 清晰描述这个项目的用途和使用场景，让 Claude 知道何时应该使用此 Skill
+- 包含：项目简介、安装方式、快速开始、核心功能/用法、配置说明
+- 如果是库/SDK：重点说明 API、集成步骤、代码示例
+- 如果是应用/工具：重点说明命令行用法、配置文件、工作流
+- 如果有 Docker/CI 等部署相关：简要说明
+- 使用 {{.Language}} 语言编写 SKILL.md
+
+## 重要
+- 直接写入文件，不要只输出到终端
+- SKILL.md 写入路径：{{.OutputDir}}/SKILL.md
+- 使用 Write 工具创建文件
+- 先深入探索项目再生成，确保内容准确
+- 重点站在"使用者"角度，而非"开发者"角度
